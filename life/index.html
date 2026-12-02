@@ -47,6 +47,9 @@
   .paper .hd { margin: 0; font: 600 18px/1.2 "Fira Sans", var(--sans); }
   .paper .tx { margin: 0; font-size: 11.5px; }
   .paper .by { font-size: 10.5px; color: #6b6b66; }
+  /* each text card gets one soft colour, taking turns: pale plum, pale sage */
+  .paper.t1 { background: #efe2e8; box-shadow: none; }
+  .paper.t2 { background: #e3eadf; box-shadow: none; }
   .concept { cursor: pointer; }
   .concept .tx { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
   .concept .go { font-size: 11px; color: var(--accent); }
@@ -224,6 +227,7 @@ fetch('/content/museum.json', { cache: 'no-cache' })
     photos.forEach((p, k) => { LIST.push(p); if ((k + 1) % every === 0 && papers.length) LIST.push(papers.shift()); });
     LIST.push(...papers);
     wall.innerHTML = LIST.map(piece).join('') || '<p class="empty">Nothing here yet.</p>';
+    wall.querySelectorAll('.paper').forEach((el, n) => el.classList.add(n % 2 ? 't2' : 't1'));
     wall.querySelectorAll('img').forEach(im => im.addEventListener('load', repack));
     document.fonts.ready.then(repack);
     addEventListener('resize', repack);
