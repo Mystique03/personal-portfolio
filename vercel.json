@@ -1,17 +1,52 @@
 {
-  "buildCommand": "npm run build",
-  "outputDirectory": "dist",
+  "framework": null,
+  "buildCommand": "",
+  "installCommand": "",
+  "outputDirectory": ".",
+  "images": {
+    "sizes": [
+      640,
+      1280
+    ],
+    "qualities": [
+      75
+    ],
+    "formats": [
+      "image/webp"
+    ],
+    "minimumCacheTTL": 2678400,
+    "localPatterns": [
+      {
+        "pathname": "^/assets/museum/.*$",
+        "search": ""
+      }
+    ]
+  },
   "redirects": [
     {
       "source": "/resume",
-      "destination": "https://drive.google.com/file/d/1rVjg2xB5p-GKf4wBC8sVVcv7frDwZSEG/view?usp=drive_link",
+      "destination": "/assets/pdf/job-resume.pdf",
       "permanent": false
-    }
-  ],
-  "rewrites": [
+    },
     {
-      "source": "/(.*)",
-      "destination": "/index.html"
+      "source": "/blog",
+      "destination": "/life/",
+      "permanent": true
+    },
+    {
+      "source": "/projects",
+      "destination": "/#projects",
+      "permanent": true
+    },
+    {
+      "source": "/projects/",
+      "destination": "/#projects",
+      "permanent": true
+    },
+    {
+      "source": "/archive",
+      "destination": "/#projects",
+      "permanent": true
     }
   ]
 }

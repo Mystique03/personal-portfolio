@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The other side · Smitha Reddy</title>
+<meta name="description" content="The other side of Smitha Reddy: photographs, ideas, quotes and Substack posts.">
+<link rel="icon" href="/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fira+Mono&family=Fira+Sans:wght@400;600&family=Hanken+Grotesk:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/site.css">
+<style>
+  /* The other side: one collage of photos, her concepts and quotes; Substack posts in a pane beside it */
+  body { background: #f4f3ef; color: #111; font: 13px/1.6 "Fira Mono", var(--mono); }
+  .side { display: grid; grid-template-columns: 1fr 300px; }
+  .museum { padding: 0 28px 90px; min-width: 0; }
+  .back { display: inline-block; padding: 28px 0 0; font: 14px var(--sans); color: var(--soft); text-decoration: none; }
+  .museum h1 { margin: 18px 0 22px; font: 400 clamp(30px, 3vw, 44px)/1 "Fira Sans", var(--sans); letter-spacing: -0.02em; }
+
+  /* The wall: pieces about the same size, packed like a skyline in pack(), a little overlap, nothing takes over */
+  .wall { position: relative; }
+  .wall > * { position: absolute; margin: 0; }
+  .ph img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+  /* Every photo opens larger in the centre. A photo with a hidden message has a small folded corner,
+     and in the larger view it turns over to show the message. */
+  .ph { cursor: zoom-in; }
+  .ph.msg::after { content: ""; position: absolute; right: 0; bottom: 0; width: 16px; height: 16px; background: linear-gradient(135deg, transparent 50%, #f4f3ef 50%); pointer-events: none; }
+  .view { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; background: rgba(244, 243, 239, 0); transition: background 300ms ease; perspective: 1800px; }
+  .view.open { background: rgba(244, 243, 239, .95); }
+  .view.closing { background: rgba(244, 243, 239, 0); }
+  .view .fly { transform-origin: 0 0; transition: transform 450ms cubic-bezier(.23, 1, .32, 1), opacity 200ms ease; }
+  .view.closing .fly { opacity: 0; }
+  .view .card { position: relative; transform-style: preserve-3d; transition: transform 700ms cubic-bezier(.23, 1, .32, 1); }
+  .view .card[role="button"] { cursor: pointer; }
+  .view .card.turned { transform: rotateY(180deg); }
+  .view .card img { display: block; width: 100%; height: 100%; object-fit: cover; box-shadow: 0 6px 24px rgba(0,0,0,.18); }
+  .view .card img, .view .msgface { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+  .view .msgface { position: absolute; inset: 0; transform: rotateY(180deg); background: #fbfaf6; box-shadow: 0 6px 24px rgba(0,0,0,.18); display: grid; place-items: center; padding: 8%; text-align: center; font-size: 15px; line-height: 1.7; overflow: auto; white-space: pre-line; }
+  .view .hint { margin: 14px 0 0; text-align: center; font-size: 12px; color: #6b6b66; opacity: 0; transition: opacity 300ms ease 350ms; }
+  .view.open .hint { opacity: 1; }
+  .view.closing .hint { opacity: 0; transition-delay: 0s; }
+  .view .x { position: absolute; top: 14px; right: 18px; border: 0; background: none; font-size: 28px; line-height: 1; cursor: pointer; color: #111; }
+
+  /* Paper pieces: her concepts and the quotes */
+  .paper { background: #fbfaf6; padding: 16px 18px; box-shadow: 0 1px 3px rgba(0,0,0,.12); display: flex; flex-direction: column; gap: 6px; }
+  .paper .hd { margin: 0; font: 600 18px/1.2 "Fira Sans", var(--sans); }
+  .paper .tx { margin: 0; font-size: 11.5px; }
+  .paper .by { font-size: 10.5px; color: #6b6b66; }
+  .concept { cursor: pointer; }
+  .concept .tx { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+  .concept .go { font-size: 11px; color: var(--accent); }
+  .ph:focus-visible, .concept:focus-visible, .view .card:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+  /* Reading a concept in full */
+  .reader { position: fixed; inset: 0; z-index: 100; background: rgba(244, 243, 239, .94); display: grid; place-items: center; padding: 24px; overflow-y: auto; }
+  .reader article { position: relative; max-width: 560px; background: #fbfaf6; padding: 36px 40px; box-shadow: 0 2px 12px rgba(0,0,0,.12); }
+  .reader h2 { margin: 0 0 12px; padding-bottom: 10px; border-bottom: 1px solid #111; font: 400 34px/1.1 "Fira Sans", var(--sans); }
+  .reader p { margin: 12px 0 0; }
+  .reader a { color: var(--accent); }
+  .reader .x { position: absolute; top: 10px; right: 14px; border: 0; background: none; font-size: 24px; cursor: pointer; color: #111; }
+
+  /* Substack pane: text only; new posts are added to the list in Pages CMS */
+  .reads { position: sticky; top: 0; height: 100vh; overflow-y: auto; border-left: 1px solid #111; padding: 28px 22px 40px; }
+  .reads h2 { margin: 0 0 18px; font: 600 15px/1.3 "Fira Sans", var(--sans); }
+  .sub { display: block; padding: 14px 0 16px; border-top: 1px solid #d6d3cb; color: inherit; text-decoration: none; }
+  .sub .k { font-size: 10.5px; color: var(--accent); }
+  .sub b { display: block; margin: 4px 0 6px; font: 600 15px/1.25 "Fira Sans", var(--sans); }
+  .sub .tx { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 11.5px; line-height: 1.5; color: #55524b; }
+  .sub .go { display: block; margin-top: 8px; font-size: 11px; color: var(--accent); }
+  .sub:hover b { text-decoration: underline; text-underline-offset: 3px; }
+  .empty { color: var(--faint); }
+
+  @media (prefers-reduced-motion: reduce) { .view, .view .fly, .view .card, .view .hint { transition: none; } }
+  @media (max-width: 800px) {
+    .side { grid-template-columns: 1fr; }
+    .museum { padding: 0 12px 40px; }
+    .reads { position: static; height: auto; border-left: 0; border-top: 1px solid #111; }
+  }
+</style>
+</head>
+<body>
+<div class="side">
+  <div class="museum">
+    <a class="back" href="/">← back to the work</a>
+    <h1>The other side</h1>
+    <main class="wall" id="wall"></main>
+  </div>
+  <aside class="reads"><h2>Substacks I find interesting</h2><div id="subs"></div></aside>
+</div>
+
+
+<script>
+// Posts live in /content/museum.json. Smitha edits them with Pages CMS (.pages.yml). Four kinds:
+//   photo      image, note = hidden message on the back (no note = a plain photo)
+//   thought    one of her concepts: title, body (blank line = new paragraph), link (optional)
+//   philosophy a quote: original (its own language), body (English), by
+//   read       a Substack post: title, body (subtitle), by (publication), link
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const safeUrl = u => /^(https?:\/\/|\/)/.test(u || '') ? esc(u) : '';
+// On Vercel, photos go through its image optimizer; locally they load as they are.
+const img = (src, w) => location.hostname.endsWith('localhost') || location.hostname === '127.0.0.1' || !/^\/.*\.(jpe?g|png|webp|avif)$/i.test(src)
+  ? esc(src) : `/_vercel/image?url=${encodeURIComponent(src)}&w=${w}&q=75`;
+// If the optimizer refuses (free quota used up), load the original file.
+const FALLBACK = `onerror="this.onerror=null;this.src=this.dataset.src"`;
+const paras = t => String(t || '').split(/\n\s*\n/).map(p => `<p>${esc(p.trim())}</p>`).join('');
+
+const wall = document.getElementById('wall');
+let LIST = [];
+
+function piece(i, k) {
+  if (i.tag === 'photo')   // every photo opens larger; .msg marks one with a hidden message
+    return `<figure class="ph${i.note ? ' msg' : ''}" data-k="${k}" tabindex="0" role="button" aria-label="${i.note ? 'Photo with a hidden message' : 'Photo'}: view larger"><img src="${img(i.image, 640)}" data-src="${esc(i.image)}" ${FALLBACK} alt="${esc(i.body || '')}"></figure>`;
+  if (i.tag === 'philosophy')   // the quote in its own language, large; the English under it, small
+    return `<blockquote class="paper" data-k="${k}"${i.original ? ' lang="la"' : ''}><span class="hd">${esc(i.original || i.body)}</span>${i.original ? `<span class="tx" lang="en">${esc(i.body)}</span>` : ''}<span class="by">${esc(i.by)}</span></blockquote>`;
+  return `<article class="paper concept" data-k="${k}" tabindex="0" role="button" aria-label="${esc(i.title)}: read"><h2 class="hd">${esc(i.title)}</h2><p class="tx">${esc(i.body)}</p><span class="go">Read →</span></article>`;
+}
+
+// Pack like a skyline: each piece drops into the lowest place it fits, overlaps the one above a little,
+// and moves a few px, so the wall looks put together by hand, not a grid. A fixed seed keeps it the same on every visit.
+function pack() {
+  const W = wall.clientWidth, cols = 100, sky = new Array(cols).fill(0), phone = W < 600;
+  let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  [...wall.children].forEach(el => {
+    const it = LIST[+el.dataset.k], im = el.querySelector('img');
+    const r = im && im.naturalWidth ? im.naturalWidth / im.naturalHeight : 1;
+    let w = it.tag === 'photo' ? (r > 1.4 ? 26 : r < .7 ? 15 : 20) : 23;
+    if (phone) w = Math.min(100, w * 2.1);
+    w = Math.min(100, w + Math.round((rnd() - .5) * 4));
+    el.style.width = w + '%';
+    if (im) el.style.height = (W * w / 100 / r) + 'px';   // photos keep their own shape
+    const h = el.offsetHeight, span = Math.round(w);
+    let best = 0, bestY = Infinity;
+    for (let x = 0; x + span <= cols; x++) {
+      const y = Math.max(...sky.slice(x, x + span)) + rnd() * 18;
+      if (y < bestY) { bestY = y; best = x; }
+    }
+    const y = Math.max(0, bestY - 14);
+    el.style.left = best + '%'; el.style.top = y + 'px';
+    el.style.transform = `translateX(${Math.round((rnd() - .5) * 10)}px)`;
+    el.style.zIndex = it.tag === 'photo' ? 1 : 5;
+    for (let x = best; x < best + span; x++) sky[x] = y + h;
+  });
+  wall.style.height = Math.max(0, ...sky) + 'px';
+}
+let queued = 0;
+const repack = () => { if (!queued) queued = requestAnimationFrame(() => { queued = 0; pack(); }); };
+
+function openConcept(i, from) {
+  const d = document.createElement('div');
+  d.className = 'reader'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', i.title);
+  d.innerHTML = `<article><button class="x" type="button" aria-label="Close">×</button><h2>${esc(i.title)}</h2>${paras(i.body)}${safeUrl(i.link) ? `<p><a href="${safeUrl(i.link)}" target="_blank" rel="noopener">Read the full article →</a></p>` : ''}</article>`;
+  const close = () => { d.remove(); removeEventListener('keydown', key); from.focus(); };
+  const key = e => { if (e.key === 'Escape') close(); };
+  d.addEventListener('click', e => { if (e.target === d || e.target.closest('.x')) close(); });
+  addEventListener('keydown', key);
+  document.body.append(d);
+  d.querySelector('.x').focus();
+}
+// A clicked photo moves from its place on the wall to the centre, larger. If it has a hidden message,
+// a line under it says so, and a click on the photo turns it over.
+function openPhoto(fig) {
+  const it = LIST[+fig.dataset.k], thumb = fig.querySelector('img');
+  const r = thumb.naturalWidth / thumb.naturalHeight || 1;
+  const w = Math.min(innerWidth * 0.86, innerHeight * 0.74 * r, 960), h = w / r;
+  const d = document.createElement('div');
+  d.className = 'view'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', 'Photo');
+  d.innerHTML = `<button class="x" type="button" aria-label="Close">×</button><div class="fly">
+    <div class="card" style="width:${w}px;height:${h}px"${it.note ? ' tabindex="0" role="button" aria-label="Turn the photo over"' : ''}>
+      <img src="${img(it.image, 1280)}" data-src="${esc(it.image)}" ${FALLBACK} alt="${esc(it.body || '')}">
+      ${it.note ? `<div class="msgface">${esc(it.note)}</div>` : ''}
+    </div>${it.note ? '<p class="hint">click me, there is something on the back</p>' : ''}</div>`;
+  document.body.append(d);
+  const fly = d.querySelector('.fly'), card = d.querySelector('.card'), hint = d.querySelector('.hint');
+  // start exactly over the photo on the wall, then glide to the centre
+  const from = fig.getBoundingClientRect(), to = card.getBoundingClientRect();
+  fly.style.transition = 'none';
+  fly.style.transform = `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.width / to.width})`;
+  fly.getBoundingClientRect();
+  fly.style.transition = ''; fly.style.transform = '';
+  d.classList.add('open');
+  fig.style.visibility = 'hidden';
+  const turn = () => {
+    if (!it.note) return;
+    const on = card.classList.toggle('turned');
+    hint.textContent = on ? 'click to turn it back' : 'click me, there is something on the back';
+  };
+  const close = () => {
+    removeEventListener('keydown', key);
+    d.classList.add('closing'); fig.style.visibility = '';
+    setTimeout(() => d.remove(), 250);
+    fig.focus();
+  };
+  const key = e => {
+    if (e.key === 'Escape') close();
+    else if ((e.key === 'Enter' || e.key === ' ') && e.target === card) { e.preventDefault(); turn(); }
+  };
+  d.addEventListener('click', e => {
+    if (e.target.closest('.x') || !e.target.closest('.card')) close();
+    else turn();
+  });
+  addEventListener('keydown', key);
+  (it.note ? card : d.querySelector('.x')).focus({ preventScroll: true });
+}
+function act(el) {
+  if (el.classList.contains('ph')) openPhoto(el);
+  else openConcept(LIST[+el.dataset.k], el);
+}
+wall.addEventListener('click', e => { const el = e.target.closest('.ph, .concept'); if (el) act(el); });
+wall.addEventListener('keydown', e => {
+  const el = e.target.closest('.ph, .concept');
+  if (el && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); act(el); }
+});
+
+fetch('/content/museum.json', { cache: 'no-cache' })
+  .then(r => r.json())
+  .then(posts => {
+    posts = posts.filter(p => p && p.tag && !p.draft).sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+    // spread the paper pieces (concepts, quotes) evenly through the photos
+    const photos = posts.filter(p => p.tag === 'photo' && p.image);
+    const papers = posts.filter(p => p.tag === 'thought' || p.tag === 'philosophy');
+    const every = Math.max(1, Math.floor(photos.length / (papers.length + 1)));
+    LIST = [];
+    photos.forEach((p, k) => { LIST.push(p); if ((k + 1) % every === 0 && papers.length) LIST.push(papers.shift()); });
+    LIST.push(...papers);
+    wall.innerHTML = LIST.map(piece).join('') || '<p class="empty">Nothing here yet.</p>';
+    wall.querySelectorAll('img').forEach(im => im.addEventListener('load', repack));
+    document.fonts.ready.then(repack);
+    addEventListener('resize', repack);
+    repack();
+
+    const reads = posts.filter(p => p.tag === 'read');
+    document.getElementById('subs').innerHTML = reads.map(p => `<a class="sub" href="${safeUrl(p.link)}" target="_blank" rel="noopener"><span class="k">${esc(p.by)}</span><b>${esc(p.title)}</b><span class="tx">${esc(p.body)}</span><span class="go">Read on Substack →</span></a>`).join('') || '<p class="empty">Nothing here yet.</p>';
+  })
+  .catch(() => { wall.innerHTML = '<p class="empty">The museum could not load. Please try again later.</p>'; });
+</script>
+</body>
+</html>

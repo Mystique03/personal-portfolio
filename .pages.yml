@@ -1,0 +1,52 @@
+# Pages CMS (https://app.pagescms.org): add museum posts from the phone.
+# Every post is one item in content/museum.json. The /life/ page reads that file.
+media:
+  input: assets/museum
+  output: /assets/museum
+  rename: safe
+  categories: [image]
+
+content:
+  - name: museum
+    label: Museum
+    type: file
+    path: content/museum.json
+    format: json
+    list: true
+    fields:
+      - name: tag
+        label: Kind
+        type: select
+        required: true
+        description: "photo = a photo on the wall. thought = one of my concepts (long text). philosophy = a quote. read = a Substack post (side pane)."
+        options:
+          values: [photo, thought, philosophy, read]
+      - name: image
+        label: Photo (photo only)
+        type: image
+      - name: note
+        label: Hidden message (photo only, shown when the photo turns over; leave empty for a plain photo)
+        type: text
+      - name: title
+        label: Title (thought or Substack post)
+        type: string
+      - name: body
+        label: Text (thought = the full text, blank line between paragraphs; quote = English; Substack = subtitle)
+        type: text
+      - name: original
+        label: Original language (quotes only, shown above the English)
+        type: string
+      - name: by
+        label: Author (quote) or publication (Substack)
+        type: string
+      - name: link
+        label: Link (Substack post, or "Read the full article" on a thought)
+        type: string
+      - name: date
+        label: Date (only sets the order on the wall, never shown)
+        type: date
+        options:
+          format: yyyy-MM-dd
+      - name: draft
+        label: Hide (draft)
+        type: boolean
